@@ -139,3 +139,108 @@
 footer a {
     color: var(--link);
 }
+
+/* Styled text flashcards (matches show pastel card colors, crisp on all screens & searchable) */
+.fc-intro {
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+}
+.fc-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.15rem;
+    margin-bottom: 1.35rem;
+}
+.fc-card {
+    border-radius: 12px;
+    padding: 1.35rem 1.45rem;
+    color: #141414;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    line-height: 1.55;
+    font-size: 0.96rem;
+}
+.fc-card .fc-label {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    margin-bottom: 0.65rem;
+    color: #111;
+}
+.fc-card h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    margin: 0 0 0.85rem;
+    color: #111;
+}
+.fc-card p {
+    color: #141414;
+    margin: 0 0 0.7rem;
+}
+.fc-card ul {
+    margin: 0 0 0.75rem 1.15rem;
+    padding: 0;
+}
+.fc-card li {
+    margin-bottom: 0.35rem;
+    color: #141414;
+}
+.fc-card .fc-cite {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1f1f1f;
+}
+.fc-card .fc-footer {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    font-size: 0.88rem;
+    color: #222;
+}
+.fc-card .fc-footer a {
+    color: #0b3b75;
+    font-weight: 700;
+    text-decoration: underline;
+}
+.fc-card .fc-state {
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.fc-card .fc-hl {
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Pastel themes matching the show's flashcards */
+.fc-yellow { background: #fef0b0; }
+.fc-peach { background: #ffcca1; }
+.fc-lavender { background: #e3a7e4; }
+.fc-sky { background: #c9e6ff; }
+.fc-cyan { background: #bdf7fb; }
+.fc-blue { background: #9cdbff; }
+.fc-mint { background: #b8edd1; }
+.fc-pink { background: #fbd1dc; }
+.fc-periwinkle { background: #cfc8f7; }
+.fc-apricot { background: #fde0c2; }
+.fc-aqua { background: #baf2ec; }
+.fc-lilac { background: #e6cbf2; }
+
+@media (max-width: 780px) {
+    .fc-pair {
+        grid-template-columns: 1fr;
+    }
+    .fc-card {
+        padding: 1.1rem 1.15rem;
+    }
+}
