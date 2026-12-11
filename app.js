@@ -15,6 +15,9 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('back-btn').addEventListener('click', function() {
         showMap();
     });
+
+    // Watch the Latest Episode button and modal player
+    setupLatestEpisodePlayer();
 });
 
 function buildStateDirectory() {
@@ -221,4 +224,156 @@ function buildMobileDropdown() {
             dropdown.value = ''; // Reset for next use
         }
     });
+}
+
+function setupLatestEpisodePlayer() {
+    var watchBtn = document.getElementById('watch-latest-btn');
+    var dialog = document.getElementById('latest-episode-dialog');
+    var videoContainer = document.getElementById('latest-dialog-video');
+    if (!watchBtn || !dialog || !videoContainer) return;
+
+    // Fallback to the latest known episode (used immediately and if offline/file://)
+    var latestEpisode = {
+        number: 'Episode 6',
+        title: 'Sentence Over, Still Paying for It? Coram Nobis in Maryland (and Every Mistake We Made)',
+        pageUrl: 'episodes/episode-06.html',
+        videoId: 'Fb9WkE4FRJ0'
+    };
+
+    var captionEl = document.getElementById('watch-latest-caption');
+    var labelEl = document.getElementById('latest-dialog-label');
+    var titleEl = document.getElementById('latest-episode-dialog-title');
+    var pageLinkEl = document.getElementById('latest-dialog-page-link');
+    var ytLinkEl = document.getElementById('latest-dialog-yt-link');
+
+    function updateEpisodeUI() {
+        if (captionEl) {
+            captionEl.textContent = latestEpisode.number + ': ' + latestEpisode.title;
+        }
+        if (labelEl) {
+            labelEl.textContent = 'Latest Episode \u00B7 ' + latestEpisode.number;
+        }
+        if (titleEl) {
+            titleEl.textContent = latestEpisode.title;
+        }
+        if (pageLinkEl) {
+            pageLinkEl.href = latestEpisode.pageUrl;
+        }
+        if (ytLinkEl && latestEpisode.videoId) {
+            ytLinkEl.href = 'https://youtu.be/' + latestEpisode.videoId;
+        }
+    }
+
+    function extractYouTubeId(text) {
+        if (!text) return '';
+        var match = text.match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/) ||
+                    text.match(/youtu\.be\/([A-Za-z0-9_-]{11})/);
+        return match ? match[1] : '';
+    }
+
+    function fetchLatestEpisode() {
+        if (typeof fetch !== 'function' || window.location.protocol === 'file:') {
+            return Promise.resolve();
+        }
+
+        return fetch('episodes/index.html', { cache: 'no-cache' })
+            .then(function(res) {
+                if (!res.ok) throw new Error('Failed to load episodes index');
+                return res.text();
+            })
+            .then(function(html) {
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var cards = doc.querySelectorAll('.episode-list .episode-card');
+                if (!cards.length) return;
+
+                var lastCard = cards[cards.length - 1];
+                var href = lastCard.getAttribute('href');
+                if (!href) return;
+
+                var epNumEl = lastCard.querySelector('.episode-number');
+                var epTitleEl = lastCard.querySelector('h3');
+                var pageUrl = href.indexOf('http') === 0 || href.indexOf('episodes/') === 0
+                    ? href
+                    : 'episodes/' + href.replace(/^\.\//, '');
+
+                var discovered = {
+                    number: epNumEl ? epNumEl.textContent.trim() : latestEpisode.number,
+                    title: epTitleEl ? epTitleEl.textContent.trim() : latestEpisode.title,
+                    pageUrl: pageUrl,
+                    videoId: ''
+                };
+
+                return fetch(pageUrl, { cache: 'no-cache' })
+                    .then(function(epRes) {
+                        if (!epRes.ok) throw new Error('Failed to load latest episode page');
+                        return epRes.text();
+                    })
+                    .then(function(epHtml) {
+                        var epDoc = new DOMParser().parseFromString(epHtml, 'text/html');
+                        var iframe = epDoc.querySelector('.ep-video iframe, iframe[src*="youtube"]');
+                        var ogVideo = epDoc.querySelector('meta[property="og:video"]');
+                        var ytId = extractYouTubeId(iframe ? iframe.getAttribute('src') : '') ||
+                                   extractYouTubeId(ogVideo ? ogVideo.getAttribute('content') : '') ||
+                                   extractYouTubeId(epHtml);
+
+                        if (ytId) {
+                            discovered.videoId = ytId;
+                            latestEpisode = discovered;
+                            updateEpisodeUI();
+                        }
+                    });
+            })
+            .catch(function() {
+                // Keep fallback episode silently
+            });
+    }
+
+    function openPlayer() {
+        updateEpisodeUI();
+        videoContainer.innerHTML = '';
+
+        if (latestEpisode.videoId) {
+            var iframe = document.createElement('iframe');
+            iframe.src = 'https://www.youtube-nocookie.com/embed/' + latestEpisode.videoId + '?autoplay=1&rel=0';
+            iframe.title = latestEpisode.number + ': ' + latestEpisode.title;
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+            iframe.allowFullscreen = true;
+            videoContainer.appendChild(iframe);
+        }
+
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        } else {
+            window.location.href = latestEpisode.pageUrl;
+        }
+    }
+
+    watchBtn.addEventListener('click', openPlayer);
+
+    dialog.addEventListener('close', function() {
+        // Unload iframe so audio/video stops immediately when closed
+        videoContainer.innerHTML = '';
+        dialog.returnValue = '';
+    });
+
+    // Fallback for browsers without native closedby="any" support (e.g. Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        var pressedOutside = false;
+        function isOutside(e) {
+            var r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        }
+        dialog.addEventListener('pointerdown', function(e) {
+            pressedOutside = isOutside(e);
+        });
+        dialog.addEventListener('pointerup', function(e) {
+            if (pressedOutside && isOutside(e)) {
+                dialog.close();
+            }
+        });
+    }
+
+    updateEpisodeUI();
+    fetchLatestEpisode();
 }

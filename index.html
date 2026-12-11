@@ -27,6 +27,13 @@
             <h1>The Pro Se Companion</h1>
             <p class="subtitle">Official Court & Self-Help Resource Directory</p>
             <p class="tagline">Find official court websites, self-help resources, e-filing portals, free legal research tools, and legal aid resources in one place.</p>
+            <div class="latest-episode-cta">
+                <button type="button" class="watch-latest-btn" id="watch-latest-btn">
+                    <span class="watch-latest-icon" aria-hidden="true">&#9654;</span>
+                    <span>Watch the Latest Episode</span>
+                </button>
+                <p class="watch-latest-caption" id="watch-latest-caption">Episode 6: Sentence Over, Still Paying for It? Coram Nobis in Maryland (and Every Mistake We Made)</p>
+            </div>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link active">Court Directory & Links</a>
@@ -145,6 +152,26 @@
         <p>All links direct to official government websites. No legal advice is provided.</p>
         <p><a href="https://www.youtube.com/@Prose-Companion" target="_blank" rel="noopener" style="color:var(--link)">Watch The Pro Se Companion on YouTube</a></p>
     </footer>
+
+    <dialog id="latest-episode-dialog" class="latest-episode-dialog" closedby="any" aria-labelledby="latest-episode-dialog-title">
+        <div class="latest-dialog-header">
+            <div class="latest-dialog-heading">
+                <p class="latest-dialog-label" id="latest-dialog-label">Latest Episode &middot; Episode 6</p>
+                <h1 class="latest-dialog-title" id="latest-episode-dialog-title">Sentence Over, Still Paying for It? Coram Nobis in Maryland (and Every Mistake We Made)</h1>
+            </div>
+            <form method="dialog">
+                <button type="submit" class="latest-dialog-close" aria-label="Close video player" autofocus>&times;</button>
+            </form>
+        </div>
+        <div class="latest-dialog-video" id="latest-dialog-video"></div>
+        <div class="latest-dialog-footer">
+            <a id="latest-dialog-page-link" href="episodes/episode-06.html">Open Full Episode Page (Flashcards &amp; Transcript)</a>
+            <span aria-hidden="true">&middot;</span>
+            <a id="latest-dialog-yt-link" href="https://youtu.be/Fb9WkE4FRJ0" target="_blank" rel="noopener">Watch on YouTube</a>
+            <span aria-hidden="true">&middot;</span>
+            <a href="episodes/index.html">All Episodes</a>
+        </div>
+    </dialog>
 
     <script src="state-data.js"></script>
     <script src="us-map.js"></script>
